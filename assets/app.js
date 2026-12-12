@@ -41,19 +41,21 @@ const page = location.pathname.split("/").pop() || "index.html";
 const topicHref = (c) => `index.html?topic=${encodeURIComponent(c)}#notes`;
 
 // ---- Header (drawn immediately; topic links are filled in once notes load) ---
-$("#header").innerHTML = `<header class="header"><div class="w header-in">
+$("#header").innerHTML =
+  `<a class="skip" href="#main">Skip to content</a><header class="header"><div class="w header-in">
 <a class="logo" href="index.html"><img src="assets/favicon.svg" alt="" width="32" height="32"><span>${esc(SITE.name.charAt(0).toUpperCase() + SITE.name.slice(1).toLowerCase())}</span></a>
 <nav class="nav" aria-label="Main">
 <a href="index.html#notes"${page === "index.html" || page === "post.html" || page === "" ? ' aria-current="page"' : ""}>Notes</a>
 <div class="dd"><button class="dd-btn" type="button" aria-expanded="false" aria-controls="topicMenu">Topics ${ICON.chevron}</button><div class="dd-menu" id="topicMenu" hidden></div></div>
 <a href="about.html"${page === "about.html" ? ' aria-current="page"' : ""}>About</a></nav>
+<div class="hnote" id="hnote" aria-hidden="true"></div>
 <div class="header-tools">
-<a class="icon-btn" href="index.html?search=1#notes" aria-label="Search notes">${ICON.search}</a>
+<button class="search-btn" id="searchBtn" type="button" aria-label="Search notes" aria-haspopup="dialog">${ICON.search}<span>Search</span><kbd>/</kbd></button>
 <a class="header-store" href="${esc(SITE.storeUrl)}">${esc(SITE.storeName)} store</a>
 <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mpanel" aria-label="Open menu">${ICON.menu}</button>
 </div></div>
 <div class="progress" aria-hidden="true"><span id="bar"></span></div>
-<div class="mpanel" id="mpanel" hidden><a href="index.html#notes">All notes</a><a href="about.html">About</a><p>Topics</p><div id="mTopics"></div><p>More</p><a href="${esc(SITE.storeUrl)}">Visit ${esc(SITE.storeName)}</a></div></header>`;
+<div class="mpanel" id="mpanel" hidden><button class="mp-search" id="mSearch" type="button">${ICON.search}<span>Search notes</span></button><a href="index.html#notes">All notes</a><a href="about.html">About</a><p>Topics</p><div id="mTopics"></div><p>More</p><a href="${esc(SITE.storeUrl)}">Visit ${esc(SITE.storeName)}</a></div></header>`;
 
 // Topics dropdown and mobile menu.
 const dd = $(".dd-btn"),
@@ -102,6 +104,165 @@ document.addEventListener("keydown", (e) => {
 });
 $$("[data-store]").forEach((a) => (a.href = SITE.storeUrl + a.dataset.store));
 
+// Header behaviour: hides while reading downwards, returns on scroll up; shows the note title on note pages.
+const hdr = $(".header"),
+  hnote = $("#hnote");
+let lastY = scrollY;
+addEventListener(
+  "scroll",
+  () => {
+    const y = scrollY;
+    const menuOpen = !mPanel.hidden || !ddMenu.hidden;
+    hdr.classList.toggle("is-stuck", y > 8);
+    if (Math.abs(y - lastY) > 6) {
+      hdr.classList.toggle("is-hidden", !menuOpen && y > lastY && y > 240);
+      lastY = y;
+    }
+    const showNote = !!hnote.textContent && y > 520;
+    hnote.classList.toggle("on", showNote);
+    hdr.classList.toggle("showing-note", showNote);
+  },
+  { passive: true },
+);
+hdr.addEventListener("focusin", () => hdr.classList.remove("is-hidden"));
+mPanel.addEventListener("click", (e) => {
+  if (e.target.closest("a")) closeMenu();
+});
+addEventListener("resize", () => innerWidth > 820 && closeMenu());
+
+// Search palette: instant results across every note and section heading, on every page.
+let ALL = [];
+const pal = document.createElement("div");
+pal.className = "pal";
+pal.hidden = true;
+pal.innerHTML = `<div class="pal-bg" data-close></div><div class="pal-box" role="dialog" aria-modal="true" aria-label="Search notes"><label class="pal-in">${ICON.search}<input id="palQ" type="search" placeholder="Search notes, topics and sections" autocomplete="off" aria-controls="palList"><kbd>Esc</kbd></label><div class="pal-list" id="palList" role="listbox"></div><div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>Esc</kbd> close</span></div></div>`;
+document.body.appendChild(pal);
+const palQ = $("#palQ"),
+  palList = $("#palList");
+let palSel = 0,
+  palPrev = null;
+const palItem = (p, hint, hash = "") =>
+  `<a role="option" href="${link(p)}${hash}"><b>${esc(p.title)}</b><small>${esc(p.category)} · ${esc(p.read_time)}${hint ? ` · in “${esc(hint)}”` : ""}</small></a>`;
+const palSearch = () => {
+  const toks = palQ.value.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!toks.length) {
+    palList.innerHTML = ALL.length
+      ? `<p class="pal-h">Latest notes</p>${ALL.slice(0, 5)
+          .map((p) => palItem(p))
+          .join("")}<p class="pal-h">Topics</p><div class="pal-chips">${[
+          ...new Set(ALL.map((p) => p.category)),
+        ]
+          .sort()
+          .map((c) => `<a href="${topicHref(c)}">${esc(c)}</a>`)
+          .join("")}</div>`
+      : '<p class="pal-empty">Notes are not loaded yet.</p>';
+    palSel = -1;
+    return;
+  }
+  const hits = [];
+  ALL.forEach((p) => {
+    const t = p.title.toLowerCase(),
+      c = p.category.toLowerCase(),
+      d = `${p.description} ${p.intro}`.toLowerCase();
+    let score = 0,
+      ok = true,
+      sec = null;
+    toks.forEach((k) => {
+      let m = 0;
+      if (t.includes(k)) m = Math.max(m, t.startsWith(k) ? 9 : 6);
+      if (c.includes(k)) m = Math.max(m, 4);
+      const si = p.sections.findIndex((x) =>
+        x.heading.toLowerCase().includes(k),
+      );
+      if (si > -1) {
+        m = Math.max(m, 3);
+        if (!sec) sec = si;
+      }
+      if (d.includes(k)) m = Math.max(m, 1);
+      if (!m) ok = false;
+      score += m;
+    });
+    if (ok) hits.push({ p, score, sec });
+  });
+  hits.sort((a, b) => b.score - a.score);
+  palList.innerHTML = hits.length
+    ? hits
+        .slice(0, 8)
+        .map(({ p, sec }) =>
+          palItem(
+            p,
+            sec != null ? p.sections[sec].heading : "",
+            sec != null ? `#s${sec}` : "",
+          ),
+        )
+        .join("")
+    : `<p class="pal-empty">No notes match “${esc(palQ.value.trim())}”. Try a shorter word or a topic name.</p>`;
+  palSel = hits.length ? 0 : -1;
+};
+const palMark = () =>
+  $$("a[role=option]", palList).forEach((a, i) => {
+    a.classList.toggle("on", i === palSel);
+    a.setAttribute("aria-selected", String(i === palSel));
+    if (i === palSel) a.scrollIntoView({ block: "nearest" });
+  });
+const openPal = () => {
+  if (!pal.hidden) return;
+  palPrev = document.activeElement;
+  closeDD();
+  closeMenu();
+  pal.hidden = false;
+  document.documentElement.style.overflow = "hidden";
+  palQ.value = "";
+  palSearch();
+  palMark();
+  palQ.focus();
+};
+const closePal = () => {
+  if (pal.hidden) return;
+  pal.hidden = true;
+  document.documentElement.style.overflow = "";
+  if (palPrev && palPrev.focus) palPrev.focus();
+};
+$("#searchBtn").addEventListener("click", openPal);
+$("#mSearch").addEventListener("click", openPal);
+pal.addEventListener("click", (e) => {
+  if (e.target.closest("[data-close]") || e.target.closest("a")) closePal();
+});
+palQ.addEventListener("input", () => {
+  palSearch();
+  palMark();
+});
+palQ.addEventListener("keydown", (e) => {
+  const n = $$("a[role=option]", palList).length;
+  if (e.key === "ArrowDown" && n) {
+    e.preventDefault();
+    palSel = (palSel + 1) % n;
+    palMark();
+  } else if (e.key === "ArrowUp" && n) {
+    e.preventDefault();
+    palSel = (palSel - 1 + n) % n;
+    palMark();
+  } else if (e.key === "Enter" && palSel > -1) {
+    e.preventDefault();
+    $$("a[role=option]", palList)[palSel].click();
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    pal.hidden ? openPal() : closePal();
+  } else if (e.key === "Escape") closePal();
+  else if (
+    e.key === "/" &&
+    !$("#q") &&
+    pal.hidden &&
+    !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)
+  ) {
+    e.preventDefault();
+    openPal();
+  }
+});
+
 // Scroll-reveal: anything with .rv (or a figure) fades in once; also drives chart animations.
 const revealIO =
   "IntersectionObserver" in window
@@ -143,14 +304,25 @@ const card = (p, i = 0) =>
   `<a class="card rv" style="--d:${(i % 3) * 0.08}s" href="${link(p)}">${cover(p)}<div class="card-body"><p class="meta"><span>${esc(p.category)}</span><span>${esc(p.read_time)}</span></p><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p><p class="card-date">${esc(pretty(p.published))}</p></div></a>`;
 
 function fillChrome(posts) {
+  ALL = posts;
+  if (!pal.hidden) palSearch();
   const counts = {};
   posts.forEach((p) => (counts[p.category] = (counts[p.category] || 0) + 1));
   const cats = Object.keys(counts).sort();
-  ddMenu.innerHTML = cats
-    .map(
-      (c) => `<a href="${topicHref(c)}">${esc(c)}<span>${counts[c]}</span></a>`,
-    )
-    .join("");
+  const now = new URLSearchParams(location.search).get("topic");
+  ddMenu.innerHTML =
+    (posts.length
+      ? `<a href="index.html#notes">All notes<span>${posts.length}</span></a>`
+      : "") +
+    cats
+      .map(
+        (c) =>
+          `<a href="${topicHref(c)}"${c === now ? ' aria-current="page"' : ""}>${esc(c)}<span>${counts[c]}</span></a>`,
+      )
+      .join("") +
+    (posts.length
+      ? `<a class="dd-more" href="${link(posts[Math.floor(Math.random() * posts.length)])}">Surprise me<span>↗</span></a>`
+      : "");
   $("#mTopics").innerHTML = cats
     .map(
       (c) => `<a href="${topicHref(c)}">${esc(c)}<span>${counts[c]}</span></a>`,
@@ -484,6 +656,11 @@ fetch("data/posts.json")
   })
   .then((posts) => {
     posts.forEach((p) => {
+      // Ignore empty/null entries so one bad block can never break the whole site
+      p.sections = (p.sections || []).filter(Boolean);
+      p.sections.forEach((s) => {
+        if (s.blocks) s.blocks = s.blocks.filter(Boolean);
+      });
       const miss = REQUIRED.filter((k) => !(k in p));
       if (miss.length)
         console.warn(
@@ -499,7 +676,8 @@ fetch("data/posts.json")
     if ($("#grid")) home(posts);
     if ($("#article")) article(posts);
   })
-  .catch(() => {
+  .catch((err) => {
+    console.error("Plainly failed to load notes:", err);
     fillChrome([]);
     const box = $("#grid") || $("#article");
     if (box)
@@ -608,6 +786,7 @@ function article(posts) {
   const url =
     location.origin + location.pathname + "?slug=" + encodeURIComponent(p.slug);
   document.title = `${p.title} | ${SITE.name}`;
+  hnote.textContent = p.title;
   setMeta('meta[name="description"]', "name", "description", p.description);
   setMeta('link[rel="canonical"]', "rel", "canonical", url);
   setMeta('meta[property="og:title"]', "property", "og:title", document.title);
@@ -671,7 +850,7 @@ function article(posts) {
 <h1 class="fu" style="--d:.05s">${esc(p.title)}</h1><p class="lede fu" style="--d:.1s">${esc(p.description)}</p>
 <div class="byline fu" style="--d:.15s"><span class="avatar" aria-hidden="true">${esc(initials)}</span><span>By <b>${esc(SITE.author)}</b></span><time datetime="${esc(p.published)}">${esc(pretty(p.published))}</time><button class="copy-btn" id="copyBtn" type="button">${ICON.link}<span id="copyTxt" aria-live="polite">Copy link</span></button></div>
 <div class="fu" style="--d:.2s">${cover(p, true)}</div></div></header>
-<div class="w a-layout"><div class="prose"><p class="a-intro">${fmt(p.intro)}</p>${secs}${terms}${check}
+<div class="w a-layout"><div class="prose"><p class="a-intro">${fmt(p.intro).replace(/^(\s*)([^\s<]+)/, '$1<span class="first-word">$2</span>')}</p>${secs}${terms}${check}
 <aside class="takeaway"><b>The key takeaway</b><p>${fmt(p.takeaway)}</p></aside>
 <aside class="store"><div><b>Want the full study version?</b><p>${esc(SITE.storeName)} has printable notes, templates and developer posters built for people learning this stuff.</p></div><a class="btn btn-lime" href="${esc(SITE.storeUrl)}/explore.html?cat=study">Browse ${esc(SITE.storeName)}</a></aside></div>
 <aside class="toc"><b>In this note</b><ol>${p.sections.map((s, n) => `<li><a href="#s${n}">${esc(s.heading)}</a></li>`).join("")}</ol></aside></div>
