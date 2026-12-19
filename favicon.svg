@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Plainly</title>
+  <rect width="64" height="64" fill="#f7f9fc"/>
+  <circle cx="26" cy="27" r="19" fill="#3b4bff" style="mix-blend-mode:multiply"/>
+  <circle cx="39" cy="38" r="19" fill="#ff6a2c" style="mix-blend-mode:multiply"/>
+  <rect x="1.5" y="1.5" width="61" height="61" fill="none" stroke="#1a1a3e" stroke-width="3"/>
+</svg>

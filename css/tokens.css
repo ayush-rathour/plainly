@@ -1,0 +1,109 @@
+/* Plainly | AR.dev - design tokens.
+   Fonts are self-hosted in /fonts: Bricolage Grotesque (headings), Geist (text, UI), Geist Mono (code). */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/bricolage.woff2") format("woff2");
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist";
+  src: url("../fonts/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Paper & ink */
+  --paper: #ecf0f6; /* page */
+  --card: #f7f9fc; /* card / art surface */
+  --ink: #1a1a3e; /* text, rules, filled buttons */
+  --ink-2: #51557a; /* meta, captions */
+  --rule: var(--ink);
+  --rule-soft: #b7bdd0;
+
+  /* The inks: overlaps darken because shapes use multiply */
+  --blue: #3b4bff;
+  --orange: #ff6a2c;
+  --teal: #12a89d;
+  --purple: #8b5cf6;
+  --pink: #ff4f8b;
+  --yellow: #fac80e;
+  --mark: #ffc400; /* search highlight */
+  --blend: multiply;
+
+  /* Callouts (note / tip / warn) */
+  --note: var(--blue);
+  --tip: var(--teal);
+  --warn: var(--orange);
+
+  /* Type */
+  --font-display: "Bricolage Grotesque", "Geist", system-ui, sans-serif;
+  --font-ui: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-text: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-code:
+    "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --display-stretch: 92%;
+  --display-weight: 700;
+  --display-track: -0.025em;
+
+  --fs-xs: 0.75rem; /* 12 meta */
+  --fs-sm: 0.8125rem; /* 13 ui */
+  --fs-base: 1rem; /* 16 body */
+  --fs-lead: 1.25rem; /* 20 intros */
+  --fs-h3: 1.1875rem; /* card titles */
+  --fs-h2: 1.75rem; /* section heads */
+  --fs-h1: clamp(2.25rem, 4.8vw, 3.5rem);
+  --fs-hero: clamp(2.75rem, 7vw, 5.25rem);
+  --lh-text: 1.65;
+  --lh-tight: 1.08;
+
+  /* Space (4px base) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+
+  /* Layout */
+  --page-max: 1200px;
+  --gutter: clamp(20px, 4.4vw, 56px);
+  --gap: 20px;
+  --measure: 66ch;
+  --bp-s: 640px; /* reference only; media queries can't read vars */
+  --bp-m: 960px;
+
+  /* Lines & shape: square corners, hairline rules */
+  --bw: 1.5px;
+  --radius: 0;
+
+  /* Motion: only in response to action */
+  --t-fast: 120ms;
+  --t-med: 220ms;
+
+  --focus: 3px solid var(--blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-med: 0ms;
+  }
+}
