@@ -208,7 +208,7 @@
         "line",
         b.title,
         scroll(
-          `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(b.title || "Line chart")}">${grid}${xl}${lines}</svg>`,
+          `<svg viewBox="0 0 ${W} ${H}" style="max-width:${Math.round(W * 1.25)}px" role="img" aria-label="${esc(b.title || "Line chart")}">${grid}${xl}${lines}</svg>`,
           b.title || "Line chart",
         ) + legend,
         b.caption,
@@ -217,8 +217,8 @@
 
     sequence: (b) => {
       const id = ++uid,
-        cw = 132,
         n = b.actors.length,
+        cw = Math.max(132, Math.round(560 / n)),
         W = n * cw,
         rowH = 40,
         top = 64,
@@ -247,7 +247,7 @@
         "sequence",
         b.title,
         scroll(
-          `<svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.max(W, 520)}px" role="img" aria-label="${esc(b.title || "Sequence diagram")}">` +
+          `<svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(W, 480)}px;max-width:${Math.round(W * 1.25)}px" role="img" aria-label="${esc(b.title || "Sequence diagram")}">` +
             `<defs><marker id="ah${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>${head}${msgs}</svg>`,
           b.title || "Sequence diagram",
         ),
@@ -308,7 +308,7 @@
         "gitgraph",
         b.title,
         scroll(
-          `<svg viewBox="-4 0 ${W + 12} ${H}" style="min-width:${W}px" role="img" aria-label="${esc(b.title || "Commit history")}">${lab}${edges}${dots}</svg>`,
+          `<svg viewBox="-4 0 ${W + 12} ${H}" style="min-width:${Math.min(W, 480)}px;max-width:${Math.round(W * 1.25)}px" role="img" aria-label="${esc(b.title || "Commit history")}">${lab}${edges}${dots}</svg>`,
           b.title || "Commit history",
         ),
         b.caption,

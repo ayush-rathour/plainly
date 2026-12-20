@@ -24,7 +24,8 @@ Plainly/
 ├── note.html         one template for every note (note.html?slug=...)
 ├── search.html       search notes and glossary terms
 ├── random.html       shuffle to a random note, with a quick check
-├── terms.html        glossary of every term in the notes
+├── glossary.html     the glossary: every term in the notes
+├── legal.html        terms, disclaimer, privacy, copyright and credits (static text)
 ├── 404.html          page not found
 ├── posts.json        every note (the only file you edit to publish)
 ├── favicon.svg / favicon.ico / apple-touch-icon.png
@@ -43,7 +44,7 @@ Plainly/
     └── app.js          header, footer, and one controller per page
 ```
 
-Every HTML page is a thin shell: `<body data-page="home|notes|note|search|random|terms|404">`. `app.js` builds the header, the footer and the page body.
+Every HTML page is a thin shell: `<body data-page="home|notes|note|search|random|glossary|legal|404">`. `app.js` builds the header, the footer and the page body (except `legal`, whose text is written in the HTML).
 
 ## Publish a note
 
@@ -73,7 +74,7 @@ Add an object to `posts.json`, save, upload. A note only appears once its `publi
 }
 ```
 
-- `category`: `Development`, `Technology` or `Design`
+- `category`: `Development`, `Technology`, `Design`, `Security` or `AI`
 - `difficulty`: `Beginner` (concepts and everyday analogies, nothing needed first), `Intermediate` (assumes you know what a browser, server and URL are; you read some code, config or commands) or `Advanced` (internals and trade-offs; assumes you have used the tool or idea)
 - `theme` picks the illustration: `internet`, `api`, `database`, `ai`, `os`, `cloud`, `git`, `deploy`, `security`, `speed`, `code`, `design`
 - Every theme has several artworks (see `THEMES` in `js/art.js`). Notes in the same theme get them in order. Add `"art": 2` to a note to choose one (0 is the first). To add an artwork, append a function to that theme's list.

@@ -16,19 +16,26 @@
     "November",
     "December",
   ];
-  const CATEGORIES = ["Development", "Technology", "Design"];
+  const CATEGORIES = ["Development", "Technology", "Design", "Security", "AI"];
 
   // Home grid order in the mockup is curated, not chronological.
   const HOME_ORDER = [
     "how-the-internet-works",
     "git-vs-github",
     "ui-vs-ux",
-    "what-is-a-database-how-data-is-stored",
     "cybersecurity-basics-staying-safe-online",
     "how-ai-language-models-work",
-    "caching-explained-why-computers-remember",
+    "what-is-a-database-how-data-is-stored",
+    "machine-learning-basics",
+    "passwords-passkeys-password-managers",
+    "wireframes-prototypes-and-mockups",
+    "html-css-javascript-how-websites-are-built",
     "apis-explained-how-applications-communicate",
+    "phishing-and-social-engineering",
+    "why-ai-makes-things-up",
     "docker-containers-explained",
+    "responsive-design-one-site-every-screen",
+    "https-tls-what-the-padlock-means",
   ];
 
   // The archive uses shorter titles; the rest are derived by dropping the subtitle.

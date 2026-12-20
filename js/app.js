@@ -1,6 +1,6 @@
 /* app.js - shared UI + one controller per page.
    Each HTML page is a thin shell:
-     <body data-page="home|notes|search|random|terms|note|404">
+     <body data-page="home|notes|search|random|glossary|note|legal|404">
        <header id="site-header"></header><main id="main"></main><footer id="site-footer"></footer>
    Load order: data.js, art.js, blocks.js, search.js, random.js, app.js */
 (() => {
@@ -15,7 +15,7 @@
     ["Notes", "index.html", ["home", "notes", "note"]],
     ["Search", "search.html", ["search"]],
     ["Random", "random.html", ["random"]],
-    ["Terms", "terms.html", ["terms"]],
+    ["Glossary", "glossary.html", ["glossary"]],
   ];
 
   function header(page) {
@@ -30,13 +30,33 @@
   const MARK =
     '<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="26" cy="27" r="19" fill="var(--blue)" style="mix-blend-mode:var(--blend)"/><circle cx="39" cy="38" r="19" fill="var(--orange)" style="mix-blend-mode:var(--blend)"/></svg>';
 
-  function footer() {
+  // Follow links: add a URL to show a link. Empty ones are hidden.
+  const FOLLOW = [
+    ["Website", "https://ayushrathour.site"],
+    ["GitHub", "https://github.com/ayush-rathour"],
+    ["LinkedIn", "https://www.linkedin.com/in/ayushrathourrr"],
+  ];
+
+  function footer(data) {
     const el = $("#site-footer");
     if (!el) return;
+    const newest = data && data.visible && data.visible[0];
+    const updated = newest
+      ? `<span>Last updated <time datetime="${newest.published}">${P.fmtFull(newest.published)}</time></span>`
+      : "";
+    const follow = FOLLOW.filter(([, h]) => h)
+      .map(([l, h]) => `<li><a href="${h}" rel="noopener me">${l}</a></li>`)
+      .join("");
     el.innerHTML =
       `<div class="wrap footer__inner"><div class="footer__about"><a class="footer__brand" href="index.html">${MARK}<span>Plainly<span aria-hidden="true">|</span>AR.dev</span></a>` +
-      `<p>Plainly explains how the web works in plain English. Each note takes one topic, from DNS to design systems, and adds diagrams, a short glossary and a quick check at the end.</p></div>` +
-      `<p class="footer__credit">Built by Ayush Rathour<a href="https://ayushrathour.site" rel="noopener">ayushrathour.site</a></p></div>`;
+      `<p>One topic per note, from DNS to design systems. Diagrams, a glossary and a quick check included.</p></div>` +
+      `<p class="footer__credit">Built by Ayush Rathour<a href="https://ayushrathour.site" rel="noopener">ayushrathour.site</a></p></div>` +
+      `<div class="wrap"><div class="footer__bar"><p class="footer__copy"><span>© ${new Date().getFullYear()} Plainly by Ayush Rathour</span>${updated}</p>` +
+      `<nav aria-label="Footer"><ul class="footer__links"><li><a href="legal.html">Terms &amp; disclaimer</a></li><li><a href="legal.html#credits">Credits</a></li>` +
+      (follow
+        ? `<li class="footer__follow"><span>Follow</span><ul>${follow}</ul></li>`
+        : "") +
+      `</ul></nav></div></div>`;
   }
 
   /* ---------- glossary links ---------- */
@@ -45,7 +65,7 @@
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
-  const termId = (t) => `${t.slug}--${tslug(t.term)}`; // anchor of a term's row on terms.html
+  const termId = (t) => `${t.slug}--${tslug(t.term)}`; // anchor of a term's row on glossary.html
   const reEsc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
   // Marks the first mention of each of a note's terms; hover or tap shows its meaning (see glossPop).
@@ -270,7 +290,7 @@
       level: LEVELS.includes(q.level) ? q.level : "Any",
     };
     $("#main").innerHTML =
-      `<div class="wrap"><form class="searchbar" role="search" onsubmit="return false">${ICON}<label class="sr" for="q">Search notes and terms</label>` +
+      `<div class="wrap"><form class="searchbar" role="search" onsubmit="return false">${ICON}<label class="sr" for="q">Search notes and glossary</label>` +
       `<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search" value="${esc(st.q)}"><button type="button" class="btn" id="clear">Clear</button></form>` +
       `<div class="toolbar" id="bar"></div><div id="out" aria-live="polite"></div></div>`;
     const input = $("#q");
@@ -289,7 +309,7 @@
           [
             ["all", "Everything", n + t],
             ["notes", "Notes", n],
-            ["terms", "Terms", t],
+            ["terms", "Glossary", t],
           ],
           st.tab,
         ) + levelSelect(st.level);
@@ -326,7 +346,7 @@
           ? `<section><h2>Notes</h2>${n ? `<ol class="res-list">${res.notes.map(noteLi).join("")}</ol>` : '<p class="muted">No notes match.</p>'}</section>`
           : "") +
         (showT
-          ? `<section><h2>Terms</h2>${t ? `<ol class="term-list">${res.terms.map(termLi).join("")}</ol>` : '<p class="muted">No terms match.</p>'}</section>`
+          ? `<section><h2>Glossary</h2>${t ? `<ol class="term-list">${res.terms.map(termLi).join("")}</ol>` : '<p class="muted">No terms match.</p>'}</section>`
           : "") +
         "</div>";
     };
@@ -409,11 +429,11 @@
     draw();
   }
 
-  /* ---------- terms ---------- */
-  function terms(data) {
+  /* ---------- glossary (glossary.html) ---------- */
+  function glossary(data) {
     $("#main").innerHTML =
-      `<div class="wrap"><h1 class="h-hero">Terms <small>${data.terms.length} so far</small></h1>` +
-      `<div class="searchbar searchbar--small">${ICON}<label class="sr" for="tq">Filter terms</label><input id="tq" type="search" placeholder="Filter terms" autocomplete="off"></div><div id="tlist"></div></div>`;
+      `<div class="wrap"><h1 class="h-hero">Glossary <small>${data.terms.length} terms so far</small></h1>` +
+      `<div class="searchbar searchbar--small">${ICON}<label class="sr" for="tq">Filter glossary</label><input id="tq" type="search" placeholder="Filter glossary" autocomplete="off"></div><div id="tlist"></div></div>`;
     const draw = (f) => {
       const ql = f.trim().toLowerCase();
       const list = data.terms.filter(
@@ -453,7 +473,7 @@
     jump();
     document.fonts?.ready.then(jump);
     window.addEventListener("hashchange", jump);
-    setTitle("Terms");
+    setTitle("Glossary");
   }
 
   /* ---------- note ---------- */
@@ -461,7 +481,7 @@
     const p = data.bySlug[P.params().slug];
     if (!p || p.published > data.today) {
       $("#main").innerHTML =
-        `<div class="wrap">${empty("That note doesn’t exist yet.", '<a class="btn" href="notes.html">Browse all notes</a>')}</div>`;
+        `<div class="wrap">${empty("That note doesn't exist yet.", '<a class="btn" href="notes.html">Browse all notes</a>')}</div>`;
       setTitle("Not found");
       return;
     }
@@ -717,14 +737,31 @@
     const path = location.pathname + location.search;
     $("#main").innerHTML =
       `<div class="wrap nf"><div class="nf__num" aria-hidden="true"><span class="nf__ink nf__ink--blue">404</span><span class="nf__ink nf__ink--orange">404</span></div>` +
-      `<div class="nf__text"><h1>That page doesn’t exist.</h1><p class="lede">The link may be old, or the address may have a typo. Every note is still in the archive.</p>` +
+      `<div class="nf__text"><h1>That page doesn't exist.</h1><p class="lede">The link may be old, or the address may have a typo. Every note is still in the archive.</p>` +
       `<p class="nf__path">You asked for <code>${esc(path)}</code></p>` +
       `<div class="nf__actions"><a class="btn btn--solid" href="notes.html">Browse all notes</a><a class="btn" href="search.html">Search</a><a class="btn" href="random.html">Random note</a></div></div></div>`;
     setTitle("Page not found");
   }
 
+  /* ---------- legal: text is static; only the "last updated" date follows the newest note ---------- */
+  function legalPage(data) {
+    const newest = data.visible[0],
+      el = $("#legal-updated");
+    if (!newest || !el) return;
+    el.dateTime = newest.published;
+    el.textContent = P.fmtFull(newest.published);
+  }
+
   /* ---------- boot ---------- */
-  const PAGES = { home, notes, search, random, terms, note };
+  const PAGES = {
+    home,
+    notes,
+    search,
+    random,
+    glossary,
+    note,
+    legal: legalPage,
+  }; // legal.html text is static
   document.addEventListener("DOMContentLoaded", () => {
     const page = document.body.dataset.page;
     header(page);
@@ -737,12 +774,13 @@
     P.load()
       .then((data) => {
         (PAGES[page] || home)(data);
-        footer();
+        footer(data);
       })
       .catch((err) => {
         footer();
+        if (page === "legal") return console.error(err); // legal.html is static: keep its text
         $("#main").innerHTML =
-          `<div class="wrap">${empty("The notes couldn’t be loaded. If you opened this file directly, serve the folder instead, for example with <code>python3 -m http.server</code>.")}</div>`;
+          `<div class="wrap">${empty("The notes couldn't be loaded. If you opened this file directly, serve the folder instead, for example with <code>python3 -m http.server</code>.")}</div>`;
         console.error(err);
       });
   });

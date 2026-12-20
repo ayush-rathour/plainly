@@ -394,7 +394,7 @@
 
 /* Line / sequence / git graph: SVG sits in a scroll area, text from the global svg rule */
 .blk-line svg {
-  min-width: 420px;
+  min-width: 360px;
 }
 
 /* ER diagram */

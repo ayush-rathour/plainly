@@ -83,7 +83,7 @@
   --s-9: 96px;
 
   /* Layout */
-  --page-max: 1200px;
+  --page-max: 1480px;
   --gutter: clamp(20px, 4.4vw, 56px);
   --gap: 20px;
   --measure: 66ch;

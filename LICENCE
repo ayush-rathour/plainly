@@ -1,0 +1,105 @@
+Plainly | AR.dev - Licence
+
+Copyright (c) 2026 Ayush Rathour. All rights reserved, except as stated below.
+
+This licence matches the Copyright and permitted use section of the site's
+legal page (legal.html). If the two ever differ, this file is the one that
+applies to the contents of this repository.
+
+1. WHAT THIS COVERS
+
+"Plainly" means everything in this repository and on the published website:
+
+- the written notes and glossary entries (posts.json and the pages built
+  from it);
+- the diagrams, charts and cover art, which are drawn in code (js/art.js,
+  js/blocks.js and the data behind them);
+- the design of the site: layout, styles and visual identity (css/);
+- the site's own code (js/ and the .html pages), apart from the code samples
+  described in section 3;
+- the favicon and icons.
+
+The fonts in fonts/ are not covered by this licence. See section 5.
+
+2. WHAT YOU MAY DO WITHOUT ASKING
+
+You may:
+
+- read, link to and share the website and any single note;
+- print a note or save it for your own reading;
+- quote short excerpts, as long as you give a clear credit to "Plainly by
+  Ayush Rathour" and link back to the note the excerpt came from;
+- download this repository to study how the site is built, and run it on your
+  own computer for your own learning.
+
+3. CODE SAMPLES
+
+The code samples shown inside the notes (the "code" blocks in posts.json) are
+small teaching examples. You may copy, change and use them in your own
+projects, personal or commercial, without asking and without credit,
+although credit is appreciated.
+
+Code samples are provided "as is", without warranty of any kind. They are
+simplified for teaching and may leave out error handling and security checks.
+Review and test them before using them in a real project.
+
+This section applies to the code samples only. It does not apply to the site's
+own source code, which is covered by section 4.
+
+4. WHAT YOU MUST ASK ABOUT FIRST
+
+You need written permission from the copyright holder before you:
+
+- copy whole notes, or substantial parts of them, anywhere else;
+- reuse the diagrams, charts, cover art or the site's design, in print or
+  online;
+- translate, adapt or republish notes, or include them in a course, book,
+  video, app or other product;
+- copy, fork, host or redistribute the site's source code, or use it as the
+  basis of another website;
+- scrape or mirror the site in bulk;
+- use the name "Plainly", "Plainly | AR.dev" or the site's logo or mark in a
+  way that suggests your work is the same project or is endorsed by it.
+
+Permission is often given, particularly for teaching and for non-commercial
+use. To ask, contact Ayush Rathour through https://ayushrathour.site.
+
+5. THIRD-PARTY MATERIAL
+
+Fonts. The fonts in fonts/ belong to their authors and are used under the SIL
+Open Font Licence, Version 1.1 (https://openfontlicense.org). That licence
+applies to the fonts only, and its terms stay with the fonts if you copy them.
+
+- Bricolage Grotesque, by Mathieu Triay and contributors
+- Geist and Geist Mono, by Vercel
+
+Trademarks. Names of products, companies and technologies mentioned in the
+notes, such as Git, GitHub and Docker, belong to their owners. They are used
+only to explain how things work. Plainly is not affiliated with, sponsored by
+or endorsed by them.
+
+6. FEEDBACK
+
+If you send a correction or suggestion, you agree that it may be used to
+improve Plainly without payment. You will be credited if you ask.
+
+7. NO WARRANTY AND LIMIT OF LIABILITY
+
+TO THE FULLEST EXTENT THE LAW ALLOWS, PLAINLY IS PROVIDED "AS IS" AND "AS
+AVAILABLE", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+WARRANTIES OF ACCURACY, COMPLETENESS, MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE AND NON-INFRINGEMENT. THE AUTHOR IS NOT LIABLE FOR ANY CLAIM, LOSS OR
+DAMAGE ARISING FROM THE USE OF, OR INABILITY TO USE, PLAINLY OR ITS CODE
+SAMPLES.
+
+Nothing in this licence limits any right or responsibility that the law does
+not allow to be limited.
+
+8. GENERAL
+
+Any right not expressly granted here is reserved. Using Plainly in a way this
+licence does not allow ends the permissions it gives you. If any part of this
+licence cannot be enforced, the rest still applies. It is governed by the laws
+of India.
+
+Contact: https://ayushrathour.site
